@@ -14,8 +14,13 @@ Swift modules shared by Pixerate's apps, for macOS 14 and iOS 17 or later.
 .product(name: "PixerateMarkdown", package: "editor-swift")
 ```
 
+`swift test` runs the Markdown engine against the CommonMark and GFM examples and the shared editing
+corpus in `packages/markdown-conformance`.
+
 This repository is generated from Pixerate's private editor repository on each release, so changes
 made here are overwritten. Issues are welcome; numbers such as `#546` in comments refer to the
 private repository.
 
-MIT licensed. Third-party notices are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+MIT licensed. Third-party notices are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). The
+CommonMark and GFM examples the tests use are CC BY-SA 4.0: see
+[their readme](./packages/swift/Tests/PixerateMarkdownTests/Fixtures/README.md).

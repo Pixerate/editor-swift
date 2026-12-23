@@ -15,8 +15,15 @@ let package = Package(
         .library(name: "PixerateMarkdown", targets: ["PixerateMarkdown"]),
     ],
     targets: [
-        .target(name: "PixerateCore", swiftSettings: settings),
-        .target(name: "PixerateCoreUI", dependencies: ["PixerateCore"], swiftSettings: settings),
-        .target(name: "PixerateMarkdown", swiftSettings: settings),
+        .target(name: "PixerateCore", path: "packages/swift/Sources/PixerateCore", swiftSettings: settings),
+        .target(name: "PixerateCoreUI", dependencies: ["PixerateCore"], path: "packages/swift/Sources/PixerateCoreUI", swiftSettings: settings),
+        .target(name: "PixerateMarkdown", path: "packages/swift/Sources/PixerateMarkdown", swiftSettings: settings),
+        .testTarget(
+            name: "PixerateMarkdownTests",
+            dependencies: ["PixerateMarkdown"],
+            path: "packages/swift/Tests/PixerateMarkdownTests",
+            resources: [.copy("Fixtures")],
+            swiftSettings: settings
+        ),
     ]
 )
