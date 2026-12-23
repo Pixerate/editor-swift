@@ -1,1 +1,21 @@
-# editor-swift
+# Pixerate editor modules for Swift
+
+Swift modules shared by Pixerate's apps, for macOS 14 and iOS 17 or later.
+
+| Module | What it holds |
+| :--- | :--- |
+| `PixerateMarkdown` | A CommonMark and GFM engine: parser, HTML renderer, HTML to Markdown converter, code highlighter, and formatting and editing commands. Foundation only. |
+| `PixerateCore` | Editor documents, history, commands, agent tools and a loopback MCP server. |
+| `PixerateCoreUI` | SwiftUI settings for the MCP server. |
+
+```swift
+.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.152.0"))
+// target dependency:
+.product(name: "PixerateMarkdown", package: "editor-swift")
+```
+
+This repository is generated from Pixerate's private editor repository on each release, so changes
+made here are overwritten. Issues are welcome; numbers such as `#546` in comments refer to the
+private repository.
+
+MIT licensed. Third-party notices are in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

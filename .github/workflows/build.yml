@@ -1,0 +1,31 @@
+name: Build
+
+# Builds the package as an app that depends on it does. The rest of this repository is generated
+# (see README.md); this folder is kept by hand and releases leave it alone.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }})
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macOS, iOS]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          swift --version
+          if [ "${{ matrix.platform }}" = "macOS" ]; then
+            swift build
+          else
+            xcodebuild build -scheme PixerateEditorSwift-Package -destination 'generic/platform=iOS Simulator' -quiet
+          fi
