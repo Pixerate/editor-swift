@@ -9,7 +9,7 @@ Swift modules shared by Pixerate's apps, for macOS 14 and iOS 17 or later.
 | `PixerateCoreUI` | SwiftUI settings for the MCP server. |
 
 ```swift
-.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.152.0"))
+.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.153.0"))
 // target dependency:
 .product(name: "PixerateMarkdown", package: "editor-swift")
 ```
