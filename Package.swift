@@ -10,14 +10,20 @@ let package = Package(
     name: "PixerateEditorSwift",
     platforms: [.macOS(.v14), .iOS(.v17)],
     products: [
+        .library(name: "PixerateChart", targets: ["PixerateChart"]),
+        .library(name: "PixerateChartUI", targets: ["PixerateChartUI"]),
         .library(name: "PixerateCore", targets: ["PixerateCore"]),
         .library(name: "PixerateCoreUI", targets: ["PixerateCoreUI"]),
         .library(name: "PixerateMarkdown", targets: ["PixerateMarkdown"]),
     ],
     targets: [
+        .target(name: "PixerateChart", dependencies: ["PixerateContracts", "PixerateCore", "PixerateRaster"], path: "packages/swift/Sources/PixerateChart", swiftSettings: settings),
+        .target(name: "PixerateChartUI", dependencies: ["PixerateChart", "PixerateCore", "PixerateRaster"], path: "packages/swift/Sources/PixerateChartUI", swiftSettings: settings),
         .target(name: "PixerateCore", path: "packages/swift/Sources/PixerateCore", swiftSettings: settings),
         .target(name: "PixerateCoreUI", dependencies: ["PixerateCore"], path: "packages/swift/Sources/PixerateCoreUI", swiftSettings: settings),
         .target(name: "PixerateMarkdown", path: "packages/swift/Sources/PixerateMarkdown", swiftSettings: settings),
+        .target(name: "PixerateContracts", path: "packages/conformance", sources: ["swift"], resources: [.copy("domains")], swiftSettings: settings),
+        .target(name: "PixerateRaster", dependencies: ["PixerateCore"], path: "packages/swift/Sources/PixerateRaster", swiftSettings: settings),
         .testTarget(
             name: "PixerateMarkdownTests",
             dependencies: ["PixerateMarkdown"],

@@ -7,9 +7,11 @@ Swift modules shared by Pixerate's apps, for macOS 14 and iOS 17 or later.
 | `PixerateMarkdown` | A CommonMark and GFM engine: parser, HTML renderer, HTML to Markdown converter, code highlighter, and formatting and editing commands. Foundation only. |
 | `PixerateCore` | Editor documents, history, commands, agent tools and a loopback MCP server. |
 | `PixerateCoreUI` | SwiftUI settings for the MCP server. |
+| `PixerateChart` | The chart editor without its views: chart specs, scales, statistics, layout, SVG and agent tools. Foundation only. |
+| `PixerateChartUI` | SwiftUI chart views and the chart editor. |
 
 ```swift
-.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.153.0"))
+.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.154.0"))
 // target dependency:
 .product(name: "PixerateMarkdown", package: "editor-swift")
 ```
