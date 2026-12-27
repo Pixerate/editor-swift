@@ -11,7 +11,7 @@ Swift modules shared by Pixerate's apps, for macOS 14 and iOS 17 or later.
 | `PixerateChartUI` | SwiftUI chart views and the chart editor. |
 
 ```swift
-.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.154.2"))
+.package(url: "https://github.com/Pixerate/editor-swift", .upToNextMinor(from: "0.155.0"))
 // target dependency:
 .product(name: "PixerateMarkdown", package: "editor-swift")
 ```
