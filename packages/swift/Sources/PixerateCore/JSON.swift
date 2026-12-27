@@ -306,31 +306,38 @@ extension JSONValue {
         }
     }
 
-    /// A string as JSON.stringify quotes it (lone surrogates escaped).
+    /// A string as JSON.stringify quotes it.
     static func quote(_ s: String) -> String {
-        var out = "\""
-        let units = Array(s.utf16)
-        var k = 0
-        while k < units.count {
-            let u = units[k]
-            switch u {
-            case 0x22: out += "\\\""
-            case 0x5C: out += "\\\\"
-            case 0x08: out += "\\b"
-            case 0x0C: out += "\\f"
-            case 0x0A: out += "\\n"
-            case 0x0D: out += "\\r"
-            case 0x09: out += "\\t"
-            case 0 ..< 0x20: out += String(format: "\\u%04x", u)
-            case 0xD800 ... 0xDBFF where k + 1 < units.count && (0xDC00 ... 0xDFFF).contains(units[k + 1]):
-                out += String(decoding: [u, units[k + 1]], as: UTF16.self)
-                k += 1
-            case 0xD800 ... 0xDFFF: out += String(format: "\\u%04x", u)
-            default: out += String(decoding: [u], as: UTF16.self)
+        var fast = true
+        for b in s.utf8 {
+            if b < 0x20 || b == 0x22 || b == 0x5C {
+                fast = false
+                break
             }
-            k += 1
         }
-        return out + "\""
+        if fast { return "\"\(s)\"" }
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(s.utf8.count + 8)
+        bytes.append(0x22)
+        let hex: (UInt8) -> UInt8 = { $0 < 10 ? 0x30 + $0 : 0x61 + ($0 - 10) }
+        for b in s.utf8 {
+            switch b {
+            case 0x22: bytes.append(0x5C); bytes.append(0x22)
+            case 0x5C: bytes.append(0x5C); bytes.append(0x5C)
+            case 0x08: bytes.append(0x5C); bytes.append(0x62)
+            case 0x0C: bytes.append(0x5C); bytes.append(0x66)
+            case 0x0A: bytes.append(0x5C); bytes.append(0x6E)
+            case 0x0D: bytes.append(0x5C); bytes.append(0x72)
+            case 0x09: bytes.append(0x5C); bytes.append(0x74)
+            case 0 ..< 0x20:
+                bytes.append(0x5C); bytes.append(0x75); bytes.append(0x30); bytes.append(0x30)
+                bytes.append(hex(b >> 4)); bytes.append(hex(b & 0x0F))
+            default:
+                bytes.append(b)
+            }
+        }
+        bytes.append(0x22)
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     /// `String(n)` / `${n}` in JavaScript: `jsNumber`, but `NaN`, `Infinity` and `-Infinity` for the

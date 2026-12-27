@@ -335,8 +335,8 @@ public func parseDataUrl(_ url: String) -> (mime: String, bytes: [UInt8])? {
     return (mime.isEmpty ? "text/plain" : mime, text.utf16.map { UInt8($0 & 255) })
 }
 
-public func pngDataUrl(_ width: Int, _ height: Int, _ data: [UInt8], _ channels: Int = 4) -> String {
-    if let deferral = PngDeferral.current { return deferral.record(width, height, data, channels) }
+public func pngDataUrl(_ width: Int, _ height: Int, _ data: [UInt8], _ channels: Int = 4, onResolve: (@Sendable (String) -> Void)? = nil) -> String {
+    if let deferral = PngDeferral.current { return deferral.record(width, height, data, channels, onResolve: onResolve) }
     return "data:image/png;base64,\(bytesToBase64(encodePng(width, height, data, channels)))"
 }
 
@@ -346,10 +346,25 @@ public struct PendingPng: Sendable, Equatable {
     public var height: Int
     public var data: [UInt8]
     public var channels: Int
+    public var onResolve: (@Sendable (String) -> Void)?
+
+    public init(width: Int, height: Int, data: [UInt8], channels: Int, onResolve: (@Sendable (String) -> Void)? = nil) {
+        self.width = width
+        self.height = height
+        self.data = data
+        self.channels = channels
+        self.onResolve = onResolve
+    }
+
+    public static func == (lhs: PendingPng, rhs: PendingPng) -> Bool {
+        lhs.width == rhs.width && lhs.height == rhs.height && lhs.channels == rhs.channels && lhs.data == rhs.data
+    }
 
     /// The data URL `pngDataUrl` would have returned.
     public func dataUrl() -> String {
-        "data:image/png;base64,\(bytesToBase64(encodePng(width, height, data, channels)))"
+        let url = "data:image/png;base64,\(bytesToBase64(encodePng(width, height, data, channels)))"
+        onResolve?(url)
+        return url
     }
 }
 
@@ -377,9 +392,9 @@ public final class PngDeferral: @unchecked Sendable {
     /// Whether encodes are being deferred here (so a placeholder must not be cached as a PNG).
     public static var isDeferring: Bool { current != nil }
 
-    fileprivate func record(_ width: Int, _ height: Int, _ data: [UInt8], _ channels: Int) -> String {
+    fileprivate func record(_ width: Int, _ height: Int, _ data: [UInt8], _ channels: Int, onResolve: (@Sendable (String) -> Void)?) -> String {
         let index = pending.with { list in
-            list.append(PendingPng(width: width, height: height, data: data, channels: channels))
+            list.append(PendingPng(width: width, height: height, data: data, channels: channels, onResolve: onResolve))
             return list.count - 1
         }
         return "\(prefix)\(index)"
